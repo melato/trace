@@ -1,2 +1,1 @@
-a: trace A
-b: trace B
+trace: generic tracing

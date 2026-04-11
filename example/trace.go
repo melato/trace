@@ -4,18 +4,19 @@ import (
 	_ "embed"
 )
 
-type Trace struct{}
+var Trace bool
+
+type TraceFlags struct{}
 
 //go:embed trace.yaml
 var traceDescriptions []byte
 
-func (t *Trace) Funcs() map[string]func(bool) {
+func (t *TraceFlags) Funcs() map[string]func(bool) {
 	return map[string]func(bool){
-		"a": func(b bool) { TraceA = b },
-		"b": func(b bool) { TraceB = b },
+		"trace": func(b bool) { Trace = b },
 	}
 }
 
-func (t *Trace) Descriptions() []byte {
+func (t *TraceFlags) Descriptions() []byte {
 	return traceDescriptions
 }

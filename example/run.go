@@ -4,15 +4,9 @@ import (
 	"fmt"
 )
 
-var TraceA bool
-var TraceB bool
-
 func Run() error {
-	if TraceA {
-		fmt.Printf("a\n")
-	}
-	if TraceB {
-		fmt.Printf("b\n")
+	if Trace {
+		fmt.Printf("run\n")
 	}
 	return nil
 }

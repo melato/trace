@@ -25,7 +25,7 @@ func (t optionSorter) Less(i, j int) bool {
 	return jDot
 }
 
-func print(traces []Option) {
+func listTraces(traces []Option) {
 	cp := make([]Option, len(traces))
 	copy(cp, traces)
 	sort.Sort(optionSorter(cp))
@@ -39,14 +39,39 @@ func print(traces []Option) {
 	}
 	fmt.Printf("Available traces:\n")
 	for _, tr := range cp {
-		fmt.Printf(" %-*s %s\n", nameLen, tr.Name(), tr.Description())
+		desc := tr.Description()
+		i := strings.IndexAny(desc, "\r\n")
+		if i >= 0 {
+			desc = desc[0:i]
+		}
+		fmt.Printf(" %-*s %s\n", nameLen, tr.Name(), desc)
+	}
+}
+
+func printDescription(traces []Option, name string) {
+	for _, tr := range traces {
+		if name == tr.Name() {
+			fmt.Printf("%s:\n", name)
+			fmt.Printf("%s\n", tr.Description())
+		}
 	}
 }
 
 func SetOptions(names []string, option []Option) error {
-	if len(names) == 1 && names[0] == "." {
-		print(option)
-		fmt.Printf("Use %% for wildcard\n")
+	if len(names) == 0 {
+		return nil
+	}
+	if names[0] == "." {
+		if len(names) == 1 {
+			listTraces(option)
+			fmt.Printf("Use %% for wildcard\n")
+			fmt.Printf("Use .,KEY for a description of trace KEY\n")
+		} else {
+			for _, name := range names[1:] {
+				printDescription(option, name)
+				fmt.Println()
+			}
+		}
 		return fmt.Errorf("(exit)")
 	}
 	optionNames := make(map[string]bool)
