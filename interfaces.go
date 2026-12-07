@@ -7,8 +7,12 @@ type Funcs interface {
 }
 
 // Descriptions is an optional interface that provides descriptions
-// to trace variables, via YAML content of the form:
-// NAME: DESCRIPTION
+// of trace variables
 type Descriptions interface {
+	// return a map[string]string, encoded in YAML:
+	// NAME: DESCRIPTION
+	// YAML is chosen, so the descriptions can be provided
+	// from an embedded file, without introducing dependencies to a YAML library
+	// or running any unmarshalling code in this method.
 	Descriptions() []byte
 }
