@@ -1,22 +1,25 @@
 package example
 
+// Generated from trace.yaml
+
 import (
 	_ "embed"
 )
 
-var Trace bool
+var traceRun bool
 
-type TraceFlags struct{}
-
-//go:embed trace.yaml
-var traceDescriptions []byte
-
-func (t *TraceFlags) Funcs() map[string]func(bool) {
-	return map[string]func(bool){
-		"trace": func(b bool) { Trace = b },
-	}
+type Trace struct {
 }
 
-func (t *TraceFlags) Descriptions() []byte {
-	return traceDescriptions
+func (t *Trace) Funcs() map[string]func(bool) {
+  return map[string]func(bool){
+  "run": func(b bool) { traceRun = b },
+  }
+}
+
+//go:embed trace.yaml
+var _traceDescriptions []byte
+
+func (t *Trace) Descriptions() []byte {
+	return _traceDescriptions
 }

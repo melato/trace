@@ -5,7 +5,7 @@ import (
 )
 
 func Run() error {
-	if Trace {
+	if traceRun {
 		fmt.Printf("run\n")
 	}
 	return nil

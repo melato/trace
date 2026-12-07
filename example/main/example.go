@@ -13,7 +13,7 @@ import (
 func main() {
 	cmd := &command.SimpleCommand{}
 	var flags trace.Flags
-	flags.Add("", &example.TraceFlags{})
+	flags.Add("", &example.Trace{})
 	cmd.Flags(&flags)
 	cmd.Command("run").RunFunc(example.Run)
 	command.Main(cmd)
