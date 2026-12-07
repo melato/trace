@@ -16,11 +16,21 @@ import (
 var templateContent string
 
 type TraceOps struct {
-	Prefix string
+	Prefix       string `usage:"trace variable prefix"`
+	GoFile       string `usage:"generated go file"`
+	Descriptions string `usage:"descriptions YAML file"`
 }
 
 func (t *TraceOps) Init() error {
 	t.Prefix = "trace"
+	t.Descriptions = "trace.yaml"
+	t.GoFile = "trace.go"
+	// traceFile is enabled via the tracegen -trace flag
+	// We enable it here anyway.  It seems useful to be always on.
+	// A future enhancement might be for a module to specify certain
+	// trace variables that should be turned on by default,
+	// and a quiet mode that turns off the defaults.
+	traceFile = true
 	return nil
 }
 
@@ -33,34 +43,39 @@ func (t *TraceOps) Update(names ...string) error {
 	for _, name := range names {
 		descriptions[name] = name
 	}
-	descFile := "trace.yaml"
-	data, err := os.ReadFile(descFile)
+	var descFileExists bool
+	data, err := os.ReadFile(t.Descriptions)
 	if err == nil {
+		descFileExists = true
 		err = yaml.Unmarshal(data, descriptions)
 		if err != nil {
-			return fmt.Errorf("%s: %w", descFile, err)
+			return fmt.Errorf("%s: %w", t.Descriptions, err)
 		}
 	}
-	if len(names) > 0 {
+	if len(names) > 0 || !descFileExists {
 		data, err = yaml.Marshal(descriptions)
 		if err != nil {
 			return err
 		}
-		fmt.Printf("%s\n", descFile)
-		err = os.WriteFile(descFile, data, os.FileMode(0664))
+		if traceFile {
+			fmt.Printf("updating %s\n", t.Descriptions)
+		}
+		err = os.WriteFile(t.Descriptions, data, os.FileMode(0664))
 		if err != nil {
 			return err
 		}
 	}
 	type Model struct {
-		Package string
-		Prefix  string
-		Names   []string
+		Package    string
+		SourceFile string
+		Prefix     string
+		Names      []string
 	}
 	model := &Model{
-		Names:   make([]string, 0, len(descriptions)),
-		Package: packageName,
-		Prefix:  t.Prefix,
+		Names:      make([]string, 0, len(descriptions)),
+		Package:    packageName,
+		SourceFile: t.Descriptions,
+		Prefix:     t.Prefix,
 	}
 	for key, _ := range descriptions {
 		model.Names = append(model.Names, key)
@@ -79,9 +94,8 @@ func (t *TraceOps) Update(names ...string) error {
 	if err != nil {
 		return err
 	}
-	file := "trace.go"
 	if traceFile {
-		fmt.Printf("generating %s\n", file)
+		fmt.Printf("generating %s\n", t.GoFile)
 	}
-	return os.WriteFile(file, buf.Bytes(), os.FileMode(0664))
+	return os.WriteFile(t.GoFile, buf.Bytes(), os.FileMode(0664))
 }

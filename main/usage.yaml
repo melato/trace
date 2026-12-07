@@ -1,4 +1,4 @@
-short: generate trace.go, trace.yaml
+short: generate trace.go from trace.yaml
 use: key ...
 long: |
   Add the arguments as keys in trace.yaml.

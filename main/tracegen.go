@@ -1,3 +1,6 @@
+// Package main provides a tracegen executable
+// that generates trace.go from trace.yaml.
+// It also serves as an example of how to use the trace module.
 package main
 
 import (

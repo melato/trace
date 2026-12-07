@@ -1,6 +1,6 @@
 package {{.Package}}
 
-// Generated from trace.yaml
+// Generated from {{.SourceFile}}
 
 import (
 	_ "embed"
