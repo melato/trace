@@ -4,7 +4,6 @@
 package main
 
 import (
-	_ "embed"
 	"fmt"
 
 	"melato.org/command"
@@ -14,9 +13,6 @@ import (
 )
 
 var version string
-
-//go:embed usage.yaml
-var usageData []byte
 
 type App struct {
 	cli.TraceOps
@@ -40,8 +36,16 @@ func main() {
 	cmd := &command.SimpleCommand{}
 	var app App
 	app.Trace.Add("", &cli.Trace{})
+	// "file" can be enabled via the tracegen -trace flag
+	// We enable it here by default.
+	// It can be disabled at runtime with -trace ""
+	// A future enhancement might be for a module to specify certain
+	// trace variables that should be turned on by default,
+	// and a quiet mode that turns off the defaults.
+	app.Trace.Trace = "file"
+
 	cmd.Flags(&app).RunFunc(app.Run)
 
-	usage.Apply(cmd, usageData)
+	usage.Apply(cmd, app.TraceOps.Usage())
 	command.Main(cmd)
 }

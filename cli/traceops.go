@@ -25,12 +25,6 @@ func (t *TraceOps) Init() error {
 	t.Prefix = "trace"
 	t.Descriptions = "trace.yaml"
 	t.GoFile = "trace.go"
-	// traceFile is enabled via the tracegen -trace flag
-	// We enable it here anyway.  It seems useful to be always on.
-	// A future enhancement might be for a module to specify certain
-	// trace variables that should be turned on by default,
-	// and a quiet mode that turns off the defaults.
-	traceFile = true
 	return nil
 }
 
@@ -98,4 +92,11 @@ func (t *TraceOps) Update(names ...string) error {
 		fmt.Printf("generating %s\n", t.GoFile)
 	}
 	return os.WriteFile(t.GoFile, buf.Bytes(), os.FileMode(0664))
+}
+
+//go:embed usage.yaml
+var usageData []byte
+
+func (t *TraceOps) Usage() []byte {
+	return usageData
 }

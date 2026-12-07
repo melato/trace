@@ -4,11 +4,4 @@ long: |
   Add the arguments as keys in trace.yaml.
   Create it if it doesn't exist.
   The generate a trace.go that contains a bool
-  variable for each key prefixed by a prefix.
-generate:
-short: generate generate.go to be used with "go generate"
-      
-
-    
-      
-      
+  variable for each key prefixed by a prefix.    
