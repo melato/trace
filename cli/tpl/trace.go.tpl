@@ -16,12 +16,12 @@ type Trace struct {
 }
 
 func (t *Trace) Funcs() map[string]func(bool) {
-  return map[string]func(bool){
+	return map[string]func(bool){
 {{- range $i, $name := .Names}}
 {{- $id := identifier $name true}}
-  "{{$name}}": func(b bool) { {{$prefix}}{{$id}} = b },
+		"{{$name}}": func(b bool) { {{$prefix}}{{$id}} = b },
 {{- end}}
-  }
+	}
 }
 
 //go:embed trace.yaml

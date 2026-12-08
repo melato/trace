@@ -12,9 +12,9 @@ type Trace struct {
 }
 
 func (t *Trace) Funcs() map[string]func(bool) {
-  return map[string]func(bool){
-  "file": func(b bool) { traceFile = b },
-  }
+	return map[string]func(bool){
+		"file": func(b bool) { traceFile = b },
+	}
 }
 
 //go:embed trace.yaml
