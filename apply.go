@@ -115,7 +115,9 @@ func SetOptions(names []string, option []Option) error {
 		}
 		if enable {
 			t.Enable(true)
-			fmt.Printf("enable trace: %s\n", name)
+			if traceEnable {
+				fmt.Printf("enable trace: %s\n", name)
+			}
 		}
 	}
 	return nil

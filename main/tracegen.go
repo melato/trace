@@ -35,6 +35,7 @@ func (t *App) Run(names ...string) error {
 func main() {
 	cmd := &command.SimpleCommand{}
 	var app App
+	app.Trace.Add("trace", &trace.Trace{})
 	app.Trace.Add("", &cli.Trace{})
 	// "file" can be enabled via the tracegen -trace flag
 	// We enable it here by default.
