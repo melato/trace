@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"sort"
+	"strings"
 	"text/template"
 
 	"gopkg.in/yaml.v2"
@@ -28,12 +29,42 @@ func (t *TraceOps) Init() error {
 	return nil
 }
 
+func (t *TraceOps) checkValidNames(descriptions map[string]string) error {
+	var invalidKeys []string
+	forbiddenChars := ",;"
+	for key, _ := range descriptions {
+		var invalid bool
+		if strings.HasPrefix(key, ".") {
+			invalid = true
+			fmt.Fprintf(os.Stderr, "key %q should not start with '.'", key)
+		}
+		if strings.ContainsAny(key, " \t") {
+			invalid = true
+			fmt.Fprintf(os.Stderr, "key %q should not contain spaces\n", key)
+		}
+		i := strings.IndexAny(key, forbiddenChars)
+		if i >= 0 {
+			invalid = true
+			fmt.Fprintf(os.Stderr, "key %q should not contain '%c'\n", key, key[i])
+		}
+		if invalid {
+			invalidKeys = append(invalidKeys, key)
+		}
+	}
+	if len(invalidKeys) > 0 {
+		return fmt.Errorf("invalid keys: %s", strings.Join(invalidKeys, " "))
+	}
+	return nil
+}
+
 func (t *TraceOps) Update(names ...string) error {
 	packageName, err := DetectPackage()
 	if err != nil {
 		return err
 	}
 	descriptions := make(map[string]string)
+	// put the keys from the command line first,
+	// so they can be overwritten by trace.yaml.
 	for _, name := range names {
 		descriptions[name] = name
 	}
@@ -46,6 +77,12 @@ func (t *TraceOps) Update(names ...string) error {
 			return fmt.Errorf("%s: %w", t.Descriptions, err)
 		}
 	}
+
+	err = t.checkValidNames(descriptions)
+	if err != nil {
+		return err
+	}
+
 	if len(names) > 0 || !descFileExists {
 		data, err = yaml.Marshal(descriptions)
 		if err != nil {

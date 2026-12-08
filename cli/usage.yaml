@@ -1,7 +1,11 @@
 short: generate trace.go from trace.yaml
-use: key ...
+use: "[key ...]"
 long: |
-  Add the arguments as keys in trace.yaml.
-  Create it if it doesn't exist.
-  The generate a trace.go that contains a bool
-  variable for each key prefixed by a prefix.    
+  reads trace.yaml, and parses it as YAML in a map[string]string.
+  Generate trace.go, defining a trace variable for each key,
+  and defining a Trace struct that implements interfaces for 
+  enabling and describing the trace variables.
+  
+  - Each variable name is prefixed by the prefix.  
+  - If trace.yaml doesn't exist, create it.  
+  - If the command has arguments, add them to trace.yaml.
